@@ -43,7 +43,19 @@
 
 <p><b>1.5.1</b> -- (tbd)</p>
 <ul>
+    <li>Updated to HttpFileUploadComponent v2.0.2, which resolves:
+        <ul>
+            <li>Apply a default Content-Security-Policy when embedded</li>
+            <li>Updated Tinder from 2.1.0 to 2.2.0</li>
+            <li>Updated Whack from 3.1.0 to 3.2.0</li>
+            <li>Updated Jetty from 12.0.22 to 12.0.42</li>
+            <li>Updated SLF4J from 2.0.3 to 2.0.20</li>
+            <li>Removed the Guava library</li>
+        </ul>
+    </li>
+    <li><a href="https://github.com/igniterealtime/openfire-httpFileUpload-plugin/security/advisories/GHSA-3qg8-vx95-c386">GHSA-3qg8-vx95-c386:</a> Downloads are again served with a Content-Security-Policy that stops scripts in uploaded files from running.</li>
     <li><a href="https://github.com/igniterealtime/openfire-httpFileUpload-plugin/issues/85">Issue #85:</a> Unused upload slots stay valid for six hours instead of five minutes</li>
+    <li>Documented serving uploads from a separate host name through a reverse proxy.</li>
 </ul>
 
 <p><b>1.5.0</b> -- June 12, 2025</p>

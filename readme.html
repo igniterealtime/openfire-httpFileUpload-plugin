@@ -376,6 +376,65 @@
     servers, and is out of scope for this document.
 </p>
 
+<h2 id="separate-host-name">Serving uploads from a separate host name</h2>
+<p>
+    By default, uploaded files are served by Openfire's HTTP binding web server (ports 7070 and 7443), under the same
+    host name as Openfire's other web services, including the admin console. A deployment that wants uploaded files
+    served from a host name of their own, for example <samp>files.example.com</samp>, can do so with a reverse proxy in
+    front of Openfire, without changes to Openfire or this plugin.
+</p>
+<ol>
+    <li>Create a DNS name for uploads that points at the reverse proxy.</li>
+    <li>On the proxy, use an ordinary certificate for that name, and serve only <samp>/httpfileupload</samp> on it,
+        forwarded to Openfire's HTTP binding port.</li>
+    <li>On the proxy's main host name, forward Openfire's other web traffic (BOSH, WebSocket, web clients) and refuse
+        <samp>/httpfileupload</samp>.</li>
+    <li>In the plugin settings, set the announced protocol, host and port (see
+        <a href="#configuration">Configuration</a>) to the proxy's upload address, so that upload and download links
+        use the new name.</li>
+</ol>
+<p>
+    An example configuration for Apache HTTP Server 2.4:
+</p>
+<pre>
+&lt;VirtualHost *:443&gt;
+    ServerName xmpp.example.com
+    SSLEngine on
+    SSLCertificateFile    /path/to/xmpp.example.com.crt
+    SSLCertificateKeyFile /path/to/xmpp.example.com.key
+    &lt;Location "/httpfileupload"&gt;
+        Require all denied
+    &lt;/Location&gt;
+    ProxyPass        "/httpfileupload" "!"
+    ProxyPass        "/" "http://127.0.0.1:7070/"
+    ProxyPassReverse "/" "http://127.0.0.1:7070/"
+&lt;/VirtualHost&gt;
+
+&lt;VirtualHost *:443&gt;
+    ServerName files.example.com
+    SSLEngine on
+    SSLCertificateFile    /path/to/files.example.com.crt
+    SSLCertificateKeyFile /path/to/files.example.com.key
+    ProxyPass        "/httpfileupload/" "http://127.0.0.1:7070/httpfileupload/"
+    ProxyPassReverse "/httpfileupload/" "http://127.0.0.1:7070/httpfileupload/"
+&lt;/VirtualHost&gt;
+</pre>
+<p>
+    All of Openfire's web traffic must go through the proxy, or Openfire's HTTP binding ports must be closed to clients
+    by a firewall. Openfire serves uploaded files on any host name it receives a request for, so a port that clients
+    can reach directly undoes the separation.
+</p>
+<p>
+    Don't add the certificate for the upload host name to Openfire's own certificate store. Openfire uses one store
+    for all its listeners, and XMPP clients that don't send SNI (Server Name Indication, the host name a client sends at
+    the start of a TLS connection) can be given the upload certificate instead of the XMPP one.
+</p>
+<p>
+    Host names under the same parent domain (<samp>files.example.com</samp> and <samp>xmpp.example.com</samp>) can
+    still share cookies set for <samp>example.com</samp>. For full separation, use a host name under a different
+    registrable domain.
+</p>
+
 <h2>Attribution</h2>
 <p>
     Icons made by <a href="https://www.flaticon.com/authors/smashicons" title="Smashicons">Smashicons</a> from
