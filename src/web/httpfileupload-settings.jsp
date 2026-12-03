@@ -126,6 +126,17 @@
             + ( isEncrypted ? HttpBindManager.HTTP_BIND_SECURE_PORT.getValue() : HttpBindManager.HTTP_BIND_PORT.getValue() )
             + "/httpfileupload";
 
+    // The announced address is rendered as a link. Only allow web addresses, so that a protocol such as 'javascript'
+    // cannot produce a link that runs script when clicked.
+    final String lowerCaseAnnouncedAddress = announcedAddress.toLowerCase(java.util.Locale.ROOT);
+    if (!lowerCaseAnnouncedAddress.startsWith("http://") && !lowerCaseAnnouncedAddress.startsWith("https://")) {
+        if (!errors.containsKey("announcedAddress")) {
+            errors.put("announcedAddress", "protocol");
+            errorMessage = "Announced Address is not correct: the protocol must be http or https";
+        }
+        announcedAddress = "unknown";
+    }
+
     request.setAttribute("errors", errors);
     request.setAttribute("errorMessage", errorMessage);
     request.setAttribute("isHttpBindEnabled", HttpBindManager.getInstance().isHttpBindEnabled());
