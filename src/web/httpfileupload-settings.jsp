@@ -15,6 +15,7 @@
 
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <%@ taglib uri="admin" prefix="admin" %>
 <jsp:useBean id="webManager" class="org.jivesoftware.util.WebManager" />
 <% webManager.init(request, response, session, application, out ); %>
@@ -197,7 +198,7 @@
                    <br>
                    <fmt:message key="system_property.plugin.httpfileupload.announcedWebProtocol"/></td>
                <td>
-                   <input type="text" name="announcedProtocol" id="announcedProtocol" size="10" maxlength="10" value="${admin:escapeHTMLTags(announcedWebProtocol)}" />
+                   <input type="text" name="announcedProtocol" id="announcedProtocol" size="10" maxlength="10" value="${fn:escapeXml(announcedWebProtocol)}" />
                </td>
                <td></td>
              </tr>
@@ -207,7 +208,7 @@
                    <br>
                    <fmt:message key="system_property.plugin.httpfileupload.announcedWebHost"/></td>
                <td>
-                   <input type="text" name="announcedWebHost" id="announcedWebHost" size="20" maxlength="200" value="${admin:escapeHTMLTags(announcedWebHost)}" />
+                   <input type="text" name="announcedWebHost" id="announcedWebHost" size="20" maxlength="200" value="${fn:escapeXml(announcedWebHost)}" />
                </td>
                <td></td>
              </tr>
@@ -217,7 +218,7 @@
                    <br>
                    <fmt:message key="system_property.plugin.httpfileupload.announcedWebPort"/></td>
                <td>
-                   <input type="number" min="1" max="65535" name="announcedPort" id="announcedPort" size="10" maxlength="10" value="${admin:escapeHTMLTags(announcedWebPort)}" />
+                   <input type="number" min="1" max="65535" name="announcedPort" id="announcedPort" size="10" maxlength="10" value="${fn:escapeXml(announcedWebPort)}" />
                </td>
                <td></td>
              </tr>
@@ -227,7 +228,7 @@
                    <br>
                    <fmt:message key="system_property.plugin.httpfileupload.announcedWebContextRoot"/></td>
                <td>
-                   <input type="text" name="announcedContextRoot" id="announcedContextRoot" size="20" maxlength="200" value="${admin:escapeHTMLTags(announcedContextRoot)}" />
+                   <input type="text" name="announcedContextRoot" id="announcedContextRoot" size="20" maxlength="200" value="${fn:escapeXml(announcedContextRoot)}" />
                </td>
                <td></td>
 	           </tr>
@@ -238,7 +239,7 @@
 	                   <fmt:message key="system_property.plugin.httpfileupload.fileRepo"/><br>
                      <fmt:message key="httpfileupload.settings.fileRepo.cluster.desc"/></td>
 	               <td>
-	                   <input type="text" name="fileRepo" id="fileRepo" size="30" maxlength="250" value="${admin:escapeHTMLTags(fileRepo)}" />
+	                   <input type="text" name="fileRepo" id="fileRepo" size="30" maxlength="250" value="${fn:escapeXml(fileRepo)}" />
 	               </td>
 	               <td></td>
               </tr>
