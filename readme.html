@@ -388,13 +388,15 @@
     <li>On the proxy, use an ordinary certificate for that name, and serve only <samp>/httpfileupload</samp> on it,
         forwarded to Openfire's HTTP binding port.</li>
     <li>On the proxy's main host name, forward Openfire's other web traffic (BOSH, WebSocket, web clients) and refuse
-        <samp>/httpfileupload</samp>.</li>
+        <samp>/httpfileupload</samp>. Openfire's web server ignores parameters in a path segment, so it serves
+        <samp>/httpfileupload;x=y/...</samp> as <samp>/httpfileupload/...</samp>: refuse those spellings too.</li>
     <li>In the plugin settings, set the announced protocol, host and port (see
         <a href="#configuration">Configuration</a>) to the proxy's upload address, so that upload and download links
         use the new name.</li>
 </ol>
 <p>
-    An example configuration for Apache HTTP Server 2.4:
+    An example configuration for Apache HTTP Server 2.4.47 or later, with <samp>mod_ssl</samp>,
+    <samp>mod_proxy</samp> and <samp>mod_proxy_http</samp>:
 </p>
 <pre>
 &lt;VirtualHost *:443&gt;
@@ -402,11 +404,10 @@
     SSLEngine on
     SSLCertificateFile    /path/to/xmpp.example.com.crt
     SSLCertificateKeyFile /path/to/xmpp.example.com.key
-    &lt;Location "/httpfileupload"&gt;
+    &lt;LocationMatch "^/httpfileupload(;|/|$)"&gt;
         Require all denied
-    &lt;/Location&gt;
-    ProxyPass        "/httpfileupload" "!"
-    ProxyPass        "/" "http://127.0.0.1:7070/"
+    &lt;/LocationMatch&gt;
+    ProxyPass        "/" "http://127.0.0.1:7070/" upgrade=websocket
     ProxyPassReverse "/" "http://127.0.0.1:7070/"
 &lt;/VirtualHost&gt;
 
