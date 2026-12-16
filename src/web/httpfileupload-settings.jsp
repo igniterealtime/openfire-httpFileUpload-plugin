@@ -47,7 +47,11 @@
     
     String fileRepo = Optional.ofNullable( HttpFileUploadPlugin.FILE_REPO.getValue()).orElse("");
         
-    String announcedAddress = "unknown";
+    // Only web addresses can be announced to clients (issue #89).
+    final String protocolErrorMessage = "Announced Address is not correct: the protocol must be http or https";
+
+    // Null when the announced address cannot be shown.
+    String announcedAddress = null;
     try {
       announcedAddress = plugin.getAnnouncedAddress();
 	  } catch (URISyntaxException e) {
@@ -84,8 +88,14 @@
               null, // query
               null // fragment
           );
-          announcedAddress =  uri.toASCIIString();
-          errors.remove("announcedAddress");
+          if ("http".equalsIgnoreCase(announcedProtocol) || "https".equalsIgnoreCase(announcedProtocol)) {
+            announcedAddress =  uri.toASCIIString();
+            errors.remove("announcedAddress");
+          } else {
+            // Refuse before anything is stored, as for an address that cannot be parsed (issue #89).
+            errors.put("announcedAddress", "protocol");
+            errorMessage = protocolErrorMessage;
+          }
         } catch (URISyntaxException e) {
           errors.put("announcedAddress" , e.getMessage() );
           errorMessage = "Announced Address is not correct: " + e.getMessage();
@@ -128,13 +138,15 @@
 
     // The announced address is rendered as a link. Only allow web addresses, so that a protocol such as 'javascript'
     // cannot produce a link that runs script when clicked.
-    final String lowerCaseAnnouncedAddress = announcedAddress.toLowerCase(java.util.Locale.ROOT);
-    if (!lowerCaseAnnouncedAddress.startsWith("http://") && !lowerCaseAnnouncedAddress.startsWith("https://")) {
-        if (!errors.containsKey("announcedAddress")) {
-            errors.put("announcedAddress", "protocol");
-            errorMessage = "Announced Address is not correct: the protocol must be http or https";
+    if (announcedAddress != null) {
+        final String lowerCaseAnnouncedAddress = announcedAddress.toLowerCase(java.util.Locale.ROOT);
+        if (!lowerCaseAnnouncedAddress.startsWith("http://") && !lowerCaseAnnouncedAddress.startsWith("https://")) {
+            if (!errors.containsKey("announcedAddress")) {
+                errors.put("announcedAddress", "protocol");
+                errorMessage = protocolErrorMessage;
+            }
+            announcedAddress = null;
         }
-        announcedAddress = "unknown";
     }
 
     request.setAttribute("errors", errors);
@@ -174,9 +186,16 @@
     <c:set var="logsTitle"><fmt:message key="httpfileupload.settings.logs.title"/></c:set>
     <admin:contentBox title="${logsTitle}">
 	     <p>
-	     <fmt:message key="httpfileupload.settings.logs.link.announced">
-             <fmt:param><c:out value="${announcedAddress}"/></fmt:param>
-	     </fmt:message>
+	     <c:choose>
+	         <c:when test="${not empty announcedAddress}">
+	             <fmt:message key="httpfileupload.settings.logs.link.announced">
+	                 <fmt:param><c:out value="${announcedAddress}"/></fmt:param>
+	             </fmt:message>
+	         </c:when>
+	         <c:otherwise>
+	             <fmt:message key="httpfileupload.settings.logs.link.announced.incorrect"/>
+	         </c:otherwise>
+	     </c:choose>
 	     </p>
 
          <c:if test="${not (announcedAddress eq calculatedAddress)}">
