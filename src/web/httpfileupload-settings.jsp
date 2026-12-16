@@ -63,6 +63,10 @@
     if (request.getMethod().equals("POST") && update) {
         // New settings for message archiving.
         String announcedProtocol = request.getParameter("announcedProtocol");
+        if (announcedProtocol != null) {
+            // Store the protocol in lower case, so that checks against 'https' do not depend on how it was typed.
+            announcedProtocol = announcedProtocol.toLowerCase(java.util.Locale.ROOT);
+        }
         String announcedWebHost = request.getParameter("announcedWebHost");
         Integer announcedPort = ParamUtils.getIntParameter(request, "announcedPort", HttpFileUploadPlugin.ANNOUNCED_WEB_PORT.getValue());
         String announcedContextRoot = request.getParameter("announcedContextRoot");
@@ -93,7 +97,7 @@
             errors.remove("announcedAddress");
           } else {
             // Refuse before anything is stored, as for an address that cannot be parsed (issue #89).
-            errors.put("announcedAddress", "protocol");
+            errors.put("announcedAddress", protocolErrorMessage);
             errorMessage = protocolErrorMessage;
           }
         } catch (URISyntaxException e) {
@@ -127,7 +131,7 @@
     }
 
     final boolean isCluster = ClusterManager.isClusteringStarted() || ClusterManager.isClusteringStarting();
-    final boolean isEncrypted = HttpFileUploadPlugin.ANNOUNCED_WEB_PROTOCOL.getValue().equals("https");
+    final boolean isEncrypted = HttpFileUploadPlugin.ANNOUNCED_WEB_PROTOCOL.getValue().equalsIgnoreCase("https");
 
     final String calculatedAddress =
         ( isEncrypted ? "https://" : "http://" )
@@ -142,7 +146,7 @@
         final String lowerCaseAnnouncedAddress = announcedAddress.toLowerCase(java.util.Locale.ROOT);
         if (!lowerCaseAnnouncedAddress.startsWith("http://") && !lowerCaseAnnouncedAddress.startsWith("https://")) {
             if (!errors.containsKey("announcedAddress")) {
-                errors.put("announcedAddress", "protocol");
+                errors.put("announcedAddress", protocolErrorMessage);
                 errorMessage = protocolErrorMessage;
             }
             announcedAddress = null;
